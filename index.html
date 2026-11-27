@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ソフトテニス スコアシート</title>
+<style>
+:root {
+color-scheme: light dark;
+--bg-app: #eef2f6;
+--bg-card: #ffffff;
+--bg-sub: #f6f8fa;
+--border: #c3cedb;
+--border-strong: #64748b;
+--text-main: #0f172a;
+--text-muted: #3f4f63;
+--team-a: #0277bd;
+--team-a-light: #e1f2fb;
+--team-a-dark: #01579b;
+--team-b: #d81b60;
+--team-b-light: #fde7f0;
+--team-b-dark: #ad1457;
+--accent-green: #15803d;
+--accent-amber: #b45309;
+--accent-amber-bg: #fef3c7;
+--score-bg: #12263a;
+--score-sub: #9db4c8;
+--paper-bg: #ffffff;
+--paper-head: #eef2f6;
+--paper-line: #52606d;
+--paper-line-soft: #b6c2cf;
+--tab-track: #dde5ee;
+--shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+--radius-lg: 12px;
+--radius-md: 9px;
+--radius-sm: 6px;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg-app: #0c1420;
+--bg-card: #182635;
+--bg-sub: #101c2b;
+--border: #3a4f68;
+--border-strong: #7d93ad;
+--text-main: #eef4fa;
+--text-muted: #b3c3d4;
+--team-a: #4fc3f7;
+--team-a-light: #0d2f45;
+--team-a-dark: #81d4fa;
+--team-b: #f48fb1;
+--team-b-light: #471a2c;
+--team-b-dark: #f8bbd0;
+--accent-amber-bg: #453207;
+--score-bg: #060d16;
+--score-sub: #8fa9bf;
+--paper-bg: #14222f;
+--paper-head: #22374c;
+--paper-line: #7d93ad;
+--paper-line-soft: #41576f;
+--tab-track: #22344a;
+--shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+html, body { overflow-x: hidden;}
+body {
+margin: 0;
+font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+background: var(--bg-app);
+color: var(--text-main);
+line-height: 1.45;
+padding-bottom: 48px;
+}
+button, select, input { font: inherit;}
+button { min-height: 2.5rem;}
+
+.container {
+max-width: 840px;
+margin: 0 auto;
+padding: 12px 10px 0;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+/* Toolbar (actions only — the shell shows the title) */
+.toolbar {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+.btn-tool {
+flex: 1 1 150px;
+min-height: 2.75rem;
+padding: 10px 12px;
+border-radius: var(--radius-md);
+border: 1px solid var(--border-strong);
+background: var(--bg-card);
+color: var(--text-main);
+font-size: 0.9rem;
+font-weight: 700;
+cursor: pointer;
+box-shadow: var(--shadow);
+}
+.btn-tool:active { background: var(--bg-sub);}
+
+/* Alert banner */
+.alert-banner {
+display: none;
+padding: 10px 14px;
+border-radius: var(--radius-md);
+font-weight: 700;
+font-size: 0.9rem;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+.alert-banner.show { display: flex;}
+.alert-banner.side-change {
+background: var(--accent-amber-bg);
+border: 2px solid #d97706;
+color: #92400e;
+}
+.alert-banner.match-over {
+background: #dcfce7;
+border: 2px solid #16a34a;
+color: #14532d;
+}
+@media (prefers-color-scheme: dark) {
+.alert-banner.side-change { color: #fde68a;}
+.alert-banner.match-over { background: #123524; color: #bbf7d0;}
+}
+.alert-banner.btn-sub { min-height: 2.25rem;}
+
+/* Scoreboard */
+.scoreboard {
+background: var(--bg-card);
+border-radius: var(--radius-lg);
+padding: 12px;
+box-shadow: var(--shadow);
+border: 1px solid var(--border);
+}
+.match-meta-bar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 0.8rem;
+color: var(--text-muted);
+margin-bottom: 8px;
+padding-bottom: 6px;
+border-bottom: 1px solid var(--border);
+flex-wrap: wrap;
+gap: 4px;
+}
+.status-pill {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+font-weight: 700;
+padding: 3px 9px;
+border-radius: 999px;
+background: var(--tab-track);
+color: var(--text-main);
+}
+.status-pill.final { background: var(--accent-amber-bg); color: var(--accent-amber); border: 1px solid #d97706;}
+.status-pill.point-alert { background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444;}
+@media (prefers-color-scheme: dark) {
+.status-pill.point-alert { background: #4a1518; color: #fecaca;}
+}
+
+.score-grid {
+display: grid;
+grid-template-columns: 1fr auto 1fr;
+align-items: stretch;
+gap: 8px;
+}
+@media (max-width: 480px) {
+.score-grid { grid-template-columns: 1fr 1fr;}
+.score-center { grid-column: 1 / -1; order: -1;}
+}
+.team-box {
+padding: 8px 10px;
+border-radius: var(--radius-md);
+display: flex;
+flex-direction: column;
+gap: 4px;
+justify-content: center;
+}
+.team-box.team-a { background: var(--team-a-light); border-left: 5px solid var(--team-a);}
+.team-box.team-b { background: var(--team-b-light); border-right: 5px solid var(--team-b); text-align: right;}
+.team-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;}
+.team-a.team-label { color: var(--team-a-dark);}
+.team-b.team-label { color: var(--team-b-dark);}
+.players-list { display: flex; flex-direction: column; gap: 2px;}
+.player-row { display: flex; align-items: center; gap: 5px; font-size: 0.92rem; font-weight: 700;}
+.team-b.player-row { justify-content: flex-end;}
+.role-tag {
+font-size: 0.65rem; padding: 1px 4px; border-radius: 3px;
+background: rgba(127, 148, 171, 0.25); color: var(--text-muted); font-weight: 700;
+}
+.serve-ball {
+display: inline-flex; align-items: center; justify-content: center;
+width: 19px; height: 19px; border-radius: 50%;
+background: #eab308; color: #422006; font-size: 0.68rem; font-weight: 900;
+box-shadow: 0 1px 2px rgba(0,0,0,0.25); flex-shrink: 0;
+}
+.score-center {
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+padding: 6px 10px; background: var(--score-bg); color: #fff;
+border-radius: var(--radius-md); min-width: 128px;
+}
+.games-row { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--score-sub); font-weight: 700;}
+.games-num { font-size: 1.25rem; font-weight: 800; color: #f8fafc;}
+.points-row { display: flex; align-items: center; gap: 8px; margin-top: 2px;}
+.point-num { font-size: 2.1rem; font-weight: 900; line-height: 1; min-width: 34px; text-align: center;}
+.point-num.a { color: #4fc3f7;}
+.point-num.b { color: #f48fb1;}
+.point-sep { font-size: 1.4rem; color: var(--score-sub); font-weight: 700;}
+
+/* Tabs */
+.tabs {
+display: grid; grid-template-columns: repeat(3, 1fr);
+background: var(--tab-track); padding: 4px; border-radius: var(--radius-md); gap: 4px;
+}
+.tab-btn {
+border: none; background: transparent; min-height: 2.75rem;
+padding: 9px 4px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+color: var(--text-muted); border-radius: 7px; cursor: pointer;
+}
+.tab-btn.active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 1px 3px rgba(0,0,0,0.15);}
+.tab-panel { display: none; flex-direction: column; gap: 10px;}
+.tab-panel.active { display: flex;}
+
+.card {
+background: var(--bg-card); border-radius: var(--radius-lg);
+padding: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.section-title {
+font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
+margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+
+/* Serve toggle */
+.serve-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}
+.serve-btn {
+min-height: 3rem; padding: 10px; border-radius: var(--radius-md);
+border: 2px solid var(--border); background: var(--bg-sub);
+font-weight: 800; font-size: 0.9rem; color: var(--text-muted); cursor: pointer;
+display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.serve-btn.active-1st { background: #dcfce7; border-color: #16a34a; color: #166534;}
+.serve-btn.active-2nd { background: #fef3c7; border-color: #d97706; color: #92400e;}
+@media (prefers-color-scheme: dark) {
+.serve-btn.active-1st { background: #123524; color: #bbf7d0;}
+.serve-btn.active-2nd { background: #453207; color: #fde68a;}
+}
+
+/* Reason grid */
+.reason-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;}
+@media (max-width: 480px) {.reason-grid { grid-template-columns: repeat(3, 1fr);}}
+.reason-btn {
+min-height: 3.25rem; padding: 8px 4px; border-radius: var(--radius-sm);
+border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-main);
+cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.reason-btn:active { transform: scale(0.97);}
+.reason-btn.selected { background: var(--text-main); border-color: var(--text-main); color: var(--bg-card);}
+.reason-code { font-size: 0.95rem; font-weight: 800;}
+.reason-label { font-size: 0.66rem; opacity: 0.85;}
+
+/* Point buttons */
+.point-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;}
+@media (max-width: 380px) {.point-actions { grid-template-columns: 1fr;}}
+.btn-point {
+border: none; border-radius: var(--radius-lg); min-height: 4.5rem;
+padding: 16px 10px; color: #ffffff; cursor: pointer;
+display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+}
+.btn-point:active:not(:disabled) { transform: scale(0.97);}
+.btn-point:disabled { opacity: 0.45; cursor: not-allowed;}
+.btn-point.a { background: #0277bd;}
+.btn-point.b { background: #c2185b;}
+.btn-point-main { font-size: 1.05rem; font-weight: 900; word-break: break-all;}
+.btn-point-sub { font-size: 0.78rem; opacity: 0.92; font-weight: 600;}
+
+.sub-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px;}
+@media (max-width: 380px) {.sub-actions { grid-template-columns: 1fr;}}
+.btn-sub {
+min-height: 2.75rem; padding: 10px 6px; border-radius: var(--radius-md);
+border: 1px solid var(--border); background: var(--bg-sub); color: var(--text-main);
+font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.btn-sub:active:not(:disabled) { background: var(--tab-track);}
+.btn-sub:disabled { opacity: 0.4; cursor: not-allowed;}
+.btn-sub.df-quick { background: #fff1f2; border-color: #f9a8d4; color: #9d174d;}
+@media (prefers-color-scheme: dark) {
+.btn-sub.df-quick { background: #471a2c; color: #fbcfe8;}
+}
+
+/* Log */
+.log-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto;}
+.log-item {
+display: flex; align-items: center; justify-content: space-between; gap: 8px;
+padding: 7px 10px; border-radius: var(--radius-sm); background: var(--bg-sub);
+border-left: 4px solid var(--border-strong); font-size: 0.82rem;
+}
+.log-item.a { border-left-color: var(--team-a);}
+.log-item.b { border-left-color: var(--team-b);}
+.log-badge {
+display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 800;
+font-size: 0.75rem; background: var(--tab-track); color: var(--text-main); margin-right: 4px;
+}
+.log-empty { text-align: center; color: var(--text-muted); font-size: 0.82rem; padding: 12px;}
+
+/* Judge paper */
+.sheet-scroll { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch;}
+.judge-paper {
+min-width: 640px; border: 2px solid var(--paper-line); background: var(--paper-bg);
+border-collapse: collapse; width: 100%; font-size: 0.78rem; color: var(--text-main);
+}
+.judge-paper th,.judge-paper td { border: 1px solid var(--paper-line); padding: 4px; text-align: center; vertical-align: middle;}
+.judge-paper th { background: var(--paper-head); font-weight: 800;}
+.jp-team-cell { text-align: left!important; padding: 6px 8px!important; width: 132px; font-weight: 700;}
+.jp-team-cell.a { background: var(--team-a-light); color: var(--team-a-dark);}
+.jp-team-cell.b { background: var(--team-b-light); color: var(--team-b-dark);}
+.jp-game-col { min-width: 56px; vertical-align: top!important; padding: 0!important;}
+.jp-game-header { background: var(--paper-head); font-weight: 800; font-size: 0.72rem; padding: 2px; border-bottom: 1px solid var(--paper-line);}
+.jp-game-header.current { background: #fde047; color: #713f12;}
+.jp-sr-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--paper-line-soft); font-size: 0.68rem; font-weight: 800; background: var(--bg-sub);}
+.jp-sr-row span:first-child { border-right: 1px solid var(--paper-line-soft);}
+.jp-points-box { display: flex; flex-direction: column; min-height: 112px;}
+.jp-pt-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px dashed var(--paper-line-soft); min-height: 22px; align-items: center;}
+.jp-pt-cell { padding: 2px 1px; font-weight: 700; font-size: 0.74rem; display: flex; align-items: center; justify-content: center; gap: 2px;}
+.jp-pt-cell:first-child { border-right: 1px solid var(--paper-line-soft);}
+.jp-pt-cell.win-a { color: var(--team-a-dark); background: var(--team-a-light);}
+.jp-pt-cell.win-b { color: var(--team-b-dark); background: var(--team-b-light);}
+.jp-second-mark { font-size: 0.62rem; color: var(--accent-amber); font-weight: 900;}
+.jp-game-footer { border-top: 1.5px solid var(--paper-line); font-weight: 900; font-size: 0.82rem; padding: 3px 0; background: var(--bg-sub);}
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: 1fr; gap: 4px;}
+.stat-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--border);}
+.stat-row:last-child { border-bottom: none;}
+.stat-header { display: flex; justify-content: space-between; gap: 6px; font-size: 0.82rem; font-weight: 700;}
+.stat-bar-wrap { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--tab-track);}
+.stat-bar-a { background: var(--team-a); transition: width 0.3s ease;}
+.stat-bar-b { background: var(--team-b); transition: width 0.3s ease;}
+
+/* Modals */
+.modal-backdrop {
+position: fixed; inset: 0; background: rgba(8, 15, 24, 0.66);
+display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+}
+.modal-backdrop.open { display: flex;}
+.modal-card {
+background: var(--bg-card); color: var(--text-main); border-radius: var(--radius-lg);
+width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+.modal-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);}
+.form-group { margin-bottom: 12px;}
+.form-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;}
+.form-control {
+width: 100%; min-height: 2.75rem; padding: 9px 10px;
+border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+font-size: 0.95rem; background: var(--bg-card); color: var(--text-main);
+}
+textarea.form-control { min-height: 7rem; resize: vertical;}
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap;}
+.btn-primary { background: var(--score-bg); color: #fff; border: none; min-height: 2.75rem; padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer;}
+@media (prefers-color-scheme: dark) {.btn-primary { background: #e8eef5; color: #0c1420;}}
+.btn-secondary { background: var(--tab-track); color: var(--text-main); border: none; min-height: 2.75rem; padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer;}
+.btn-submit { background: var(--accent-green); color: #fff; border: none; min-height: 2.75rem; padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer;}
+.btn-submit:active { opacity: 0.85;}
+.copy-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;}
+
+@media (prefers-reduced-motion: reduce) {
+* { transition: none!important; animation: none!important;}
+}
+</style>
+</head>
+<body>
+<main class="container">
+
+<div class="toolbar">
+<button class="btn-tool" id="btnOpenSetup" type="button">⚙️ 試合設定・新規開始</button>
+<button class="btn-tool" id="btnExportText" type="button">📋 結果をテキスト出力</button>
+</div>
+
+<div id="alertBanner" class="alert-banner" role="status">
+<span id="alertText"></span>
+<button class="btn-sub" type="button" id="btnDismissAlert">OK</button>
+</div>
+
+<section class="scoreboard" aria-label="スコアボード">
+<div class="match-meta-bar">
+<span id="matchTitleDisplay">練習試合 / 7ゲームマッチ</span>
+<span id="matchStatusPill" class="status-pill">第1ゲーム</span>
+</div>
+<div class="score-grid">
+<div class="team-box team-a">
+<div class="team-label" id="teamALabelDisplay">自チーム (A)</div>
+<div class="players-list" id="teamAPlayersDisplay"></div>
+</div>
+<div class="score-center">
+<div class="games-row">
+<span class="games-num" id="gamesADisplay">0</span>
+<span>GAMES</span>
+<span class="games-num" id="gamesBDisplay">0</span>
+</div>
+<div class="points-row">
+<span class="point-num a" id="pointsADisplay">0</span>
+<span class="point-sep">-</span>
+<span class="point-num b" id="pointsBDisplay">0</span>
+</div>
+</div>
+<div class="team-box team-b">
+<div class="team-label" id="teamBLabelDisplay">相手チーム (B)</div>
+<div class="players-list" id="teamBPlayersDisplay"></div>
+</div>
+</div>
+</section>
+
+<div class="tabs" role="tablist">
+<button class="tab-btn active" type="button" data-tab="input" role="tab">🎯 スコア入力</button>
+<button class="tab-btn" type="button" data-tab="sheet" role="tab">📝 ジャッジシート</button>
+<button class="tab-btn" type="button" data-tab="stats" role="tab">📊 スタッツ</button>
+</div>
+
+<div id="tab-input" class="tab-panel active">
+<div class="card">
+<div class="section-title">
+<span>1. サーブ状況</span>
+<span id="currentServerInfo" style="color: var(--text-main);">サーバー: -</span>
+</div>
+<div class="serve-toggle-group">
+<button class="serve-btn active-1st" type="button" id="btnServe1st">🟢 1st サーブ</button>
+<button class="serve-btn" type="button" id="btnServe2nd">🟡 2nd サーブ（フォルト後）</button>
+</div>
+</div>
+
+<div class="card">
+<div class="section-title">
+<span>2. 決まり手 / ミス記号（任意）</span>
+<span id="selectedReasonText" style="color: var(--team-a-dark);">指定なし</span>
+</div>
+<div class="reason-grid" id="reasonGrid"></div>
+</div>
+
+<div class="card">
+<div class="section-title">
+<span>3. ポイント加算</span>
+<span>タップで即時記録</span>
+</div>
+<div class="point-actions">
+<button class="btn-point a" type="button" id="btnPointA">
+<span class="btn-point-main" id="btnPointALabel">自チーム +1</span>
+<span class="btn-point-sub">ポイント取得</span>
+</button>
+<button class="btn-point b" type="button" id="btnPointB">
+<span class="btn-point-main" id="btnPointBLabel">相手チーム +1</span>
+<span class="btn-point-sub">ポイント取得</span>
+</button>
+</div>
+<div class="sub-actions">
+<button class="btn-sub df-quick" type="button" id="btnDoubleFault">⚠️ ダブルフォルト</button>
+<button class="btn-sub" type="button" id="btnSwitchServer">🔄 サーバー切替</button>
+<button class="btn-sub" type="button" id="btnUndo" disabled>↩️ 1つ戻す</button>
+</div>
+</div>
+
+<div class="card">
+<div class="section-title">
+<span>直近のポイント経過</span>
+<span id="totalPointsCount">計 0 pt</span>
+</div>
+<div class="log-list" id="logList">
+<div class="log-empty">まだポイントが記録されていません</div>
+</div>
+</div>
+</div>
+
+<div id="tab-sheet" class="tab-panel">
+<div class="card">
+<div class="section-title">
+<span>公式ジャッジペーパー形式 進行表</span>
+<span style="font-size:0.7rem;">表は横スクロールできます / ② = 2ndサーブ</span>
+</div>
+<div class="sheet-scroll">
+<table class="judge-paper" id="judgePaperTable"></table>
+</div>
+</div>
+</div>
+
+<div id="tab-stats" class="tab-panel">
+<div class="card">
+<div class="section-title">
+<span>マッチスタッツ</span>
+<span id="statsGameScore">0 - 0</span>
+</div>
+<div class="stats-grid" id="statsContainer"></div>
+</div>
+</div>
+</main>
+
+<!-- Setup modal -->
+<div class="modal-backdrop" id="setupModal">
+<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+<h2 class="modal-title" id="setupTitle">⚙️ 試合設定・新規リセット</h2>
+
+<div class="form-group">
+<label class="form-label" for="inputMatchTitle">大会名 / メモ</label>
+<input type="text" class="form-control" id="inputMatchTitle" value="練習試合" placeholder="例: 県大会 2回戦" />
+</div>
+
+<div class="form-row-2">
+<div class="form-group">
+<label class="form-label" for="inputMaxGames">試合形式</label>
+<select class="form-control" id="inputMaxGames">
+<option value="7" selected>7ゲームマッチ（4G先取）</option>
+<option value="5">5ゲームマッチ（3G先取）</option>
+<option value="9">9ゲームマッチ（5G先取）</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label" for="inputMatchType">種目</label>
+<select class="form-control" id="inputMatchType">
+<option value="doubles" selected>ダブルス</option>
+<option value="singles">シングルス</option>
+</select>
+</div>
+</div>
+
+<div class="form-group">
+<label class="form-label" style="color: var(--team-a-dark);">自チーム (A) 選手名</label>
+<div class="form-row-2">
+<input type="text" class="form-control" id="inputA1" value="佐藤" placeholder="後衛 / 選手1" aria-label="自チーム 選手1" />
+<input type="text" class="form-control" id="inputA2" value="鈴木" placeholder="前衛 / 選手2" aria-label="自チーム 選手2" />
+</div>
+</div>
+
+<div class="form-group">
+<label class="form-label" style="color: var(--team-b-dark);">相手チーム (B) 選手名</label>
+<div class="form-row-2">
+<input type="text" class="form-control" id="inputB1" value="高橋" placeholder="後衛 / 選手1" aria-label="相手チーム 選手1" />
+<input type="text" class="form-control" id="inputB2" value="田中" placeholder="前衛 / 選手2" aria-label="相手チーム 選手2" />
+</div>
+</div>
+
+<div class="form-row-2">
+<div class="form-group">
+<label class="form-label" for="inputFirstServerTeam">第1ゲーム サーブ権</label>
+<select class="form-control" id="inputFirstServerTeam">
+<option value="A" selected>自チーム (A) サーブ</option>
+<option value="B">相手チーム (B) サーブ</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label" for="inputFirstServerPlayer">最初のサーバー順</label>
+<select class="form-control" id="inputFirstServerPlayer">
+<option value="0" selected>1番目（後衛）</option>
+<option value="1">2番目（前衛）</option>
+</select>
+</div>
+</div>
+
+<div class="modal-footer">
+<button class="btn-secondary" type="button" id="btnCloseSetup">キャンセル</button>
+<button class="btn-primary" type="button" id="btnApplySetup">この設定で新規開始</button>
+</div>
+</div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-backdrop" id="exportModal">
+<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+<h2 class="modal-title" id="exportTitle">📋 試合結果テキスト</h2>
+<div class="form-group">
+<label class="form-label" for="exportTextArea">そのままコピーして共有できます</label>
+<textarea class="form-control" id="exportTextArea" readonly></textarea>
+<p class="copy-note" id="copyNote"></p>
+<p class="copy-note">「結果を送信」を押すと、試合結果が入力済みのGoogleフォームが開きます。フォーム側で送信ボタンを押すと、結果がスプレッドシートに記録されます。</p>
+</div>
+<div class="modal-footer">
+<button class="btn-secondary" type="button" id="btnCloseExport">閉じる</button>
+<button class="btn-submit" type="button" id="btnSubmitResult">📤 結果を送信</button>
+<button class="btn-primary" type="button" id="btnCopyExport">コピーする</button>
+</div>
+</div>
+</div>
+
+<script>
+var REASONS = [
+{ code: '', label: '指定なし'},
+{ code: 'A', label: 'サービスエース'},
+{ code: 'DF', label: 'ダブルフォルト'},
+{ code: 'S', label: 'ストローク決'},
+{ code: 'V', label: 'ボレー決'},
+{ code: 'Sm', label: 'スマッシュ決'},
+{ code: 'P', label: 'パッシング'},
+{ code: 'L', label: 'ロブ決'},
+{ code: 'N', label: 'ネットミス'},
+{ code: 'O', label: 'アウトミス'}
+];
+
+var state = {
+config: {
+title: '練習試合',
+maxGames: 7,
+matchType: 'doubles',
+teamA: ['佐藤', '鈴木'],
+teamB: ['高橋', '田中'],
+firstServerTeam: 'A',
+firstServerPlayerIdx: 0
+},
+gamesA: 0, gamesB: 0,
+pointsA: 0, pointsB: 0,
+serveAttempt: 1,
+selectedReason: '',
+manualServerOverride: null,
+gamesHistory: [],
+historyStack: [],
+isMatchOver: false,
+winner: null,
+alertMessage: null,
+alertType: 'side-change',
+matchStartTime: null
+};
+
+function createEmptyGame(gameNumber) {
+return { gameNumber: gameNumber, isFinal: gameNumber === state.config.maxGames, points: [], winner: null};
+}
+
+function initMatch() {
+state.gamesA = 0; state.gamesB = 0;
+state.pointsA = 0; state.pointsB = 0;
+state.serveAttempt = 1;
+state.selectedReason = '';
+state.manualServerOverride = null;
+state.isMatchOver = false;
+state.winner = null;
+state.alertMessage = null;
+state.matchStartTime = new Date();
+state.historyStack = [];
+state.gamesHistory = [createEmptyGame(1)];
+renderAll();
+}
+
+function getGamesToWin() { return Math.ceil(state.config.maxGames / 2);}
+function isFinalGame() { return (state.gamesA + state.gamesB + 1) === state.config.maxGames;}
+
+function formatPointDisplay(pSelf, pOpp, finalFlag) {
+// ソフトテニスではポイントは常に数字で表示する（硬式のアドバンテージ「A」表記は使わない）。
+// 3-3でデュースとなり、2ポイント差がつくまでそのまま数字で数え続ける。
+return String(pSelf);
+}
+
+function getCurrentServer() {
+if (state.manualServerOverride) {
+var t = state.manualServerOverride.team;
+var idx = state.manualServerOverride.playerIdx;
+if (state.config.matchType === 'doubles' && !isFinalGame()) {
+// 手動切替後も、その時点を起点に2ポイントごとにパートナーへ自動交代する
+var basePts = typeof state.manualServerOverride.atGamePoints === 'number'
+? state.manualServerOverride.atGamePoints
+: state.pointsA + state.pointsB;
+var elapsedBlocks = Math.floor(Math.max(0, (state.pointsA + state.pointsB) - basePts) / 2);
+idx = (idx + elapsedBlocks) % 2;
+}
+var players = t === 'A'? state.config.teamA: state.config.teamB;
+return { team: t, playerIdx: idx, name: players[idx] || players[0]};
+}
+var gameIndex = state.gamesA + state.gamesB;
+var firstTeam = state.config.firstServerTeam;
+var secondTeam = firstTeam === 'A'? 'B': 'A';
+var isDoubles = state.config.matchType === 'doubles';
+
+if (!isFinalGame()) {
+var servingTeam = (gameIndex % 2 === 0)? firstTeam: secondTeam;
+var playerIdx = 0;
+if (isDoubles) {
+var teamServeTurn = Math.floor(gameIndex / 2);
+var gameStartPlayerIdx = (state.config.firstServerPlayerIdx + teamServeTurn) % 2;
+// ソフトテニス: 同一ゲーム内では、一人目がクロスと逆クロス（2ポイント）を
+// 打ち終わったら二人目に交代し、以降も2ポイントごとに交代する
+var serveBlockInGame = Math.floor((state.pointsA + state.pointsB) / 2);
+playerIdx = (gameStartPlayerIdx + serveBlockInGame) % 2;
+}
+var ps = servingTeam === 'A'? state.config.teamA: state.config.teamB;
+return { team: servingTeam, playerIdx: playerIdx, name: ps[playerIdx]};
+}
+
+var totalFinalPts = state.pointsA + state.pointsB;
+var block = Math.floor((totalFinalPts + 1) / 2);
+var finalStartTeam = (gameIndex % 2 === 0)? firstTeam: secondTeam;
+var finalOtherTeam = finalStartTeam === 'A'? 'B': 'A';
+var fServingTeam = (block % 2 === 0)? finalStartTeam: finalOtherTeam;
+var fPlayerIdx = 0;
+if (isDoubles) {
+var baseTurn = Math.floor(gameIndex / 2);
+var blockForTeam = Math.floor(block / 2);
+fPlayerIdx = (state.config.firstServerPlayerIdx + baseTurn + blockForTeam) % 2;
+}
+var fps = fServingTeam === 'A'? state.config.teamA: state.config.teamB;
+return { team: fServingTeam, playerIdx: fPlayerIdx, name: fps[fPlayerIdx]};
+}
+
+function getPointSituation() {
+if (state.isMatchOver) return '試合終了';
+var finalFlag = isFinalGame();
+var targetPts = finalFlag? 7: 4;
+var gamesNeeded = getGamesToWin();
+var aCanWinGame = (state.pointsA >= targetPts - 1) && (state.pointsA - state.pointsB >= 1);
+var bCanWinGame = (state.pointsB >= targetPts - 1) && (state.pointsB - state.pointsA >= 1);
+if (aCanWinGame) return (state.gamesA + 1 === gamesNeeded)? '🔥 マッチポイント (A)': '⚡ ゲームポイント (A)';
+if (bCanWinGame) return (state.gamesB + 1 === gamesNeeded)? '🔥 マッチポイント (B)': '⚡ ゲームポイント (B)';
+if (!finalFlag && state.pointsA >= 3 && state.pointsB >= 3 && state.pointsA === state.pointsB) return '⚖️ デュース (3-3)';
+if (finalFlag && state.pointsA >= 6 && state.pointsB >= 6 && state.pointsA === state.pointsB) return '⚖️ ファイナルデュース';
+return finalFlag? '🏆 ファイナルゲーム（7pt先取）': '第' + (state.gamesA + state.gamesB + 1) + 'ゲーム';
+}
+
+function saveSnapshot() {
+state.historyStack.push(JSON.parse(JSON.stringify({
+gamesA: state.gamesA, gamesB: state.gamesB,
+pointsA: state.pointsA, pointsB: state.pointsB,
+serveAttempt: state.serveAttempt,
+manualServerOverride: state.manualServerOverride,
+gamesHistory: state.gamesHistory,
+isMatchOver: state.isMatchOver, winner: state.winner
+})));
+}
+
+function setServeAttempt(num) { state.serveAttempt = num; renderServeControls();}
+
+function selectReason(code) {
+state.selectedReason = (state.selectedReason === code)? '': code;
+renderReasonGrid();
+}
+
+function toggleManualServer() {
+if (state.isMatchOver) return;
+var cur = getCurrentServer();
+if (state.config.matchType === 'singles') {
+state.manualServerOverride = { team: cur.team === 'A'? 'B': 'A', playerIdx: 0, atGamePoints: state.pointsA + state.pointsB};
+} else {
+var order = [
+{ team: 'A', playerIdx: 0}, { team: 'A', playerIdx: 1},
+{ team: 'B', playerIdx: 0}, { team: 'B', playerIdx: 1}
+];
+var idx = -1;
+for (var i = 0; i < order.length; i++) {
+if (order[i].team === cur.team && order[i].playerIdx === cur.playerIdx) { idx = i; break;}
+}
+var nextServer = order[(idx + 1) % order.length];
+state.manualServerOverride = { team: nextServer.team, playerIdx: nextServer.playerIdx, atGamePoints: state.pointsA + state.pointsB};
+}
+renderScoreboard();
+renderServeControls();
+}
+
+function recordDoubleFault() {
+if (state.isMatchOver) return;
+var server = getCurrentServer();
+var receiverTeam = server.team === 'A'? 'B': 'A';
+state.serveAttempt = 2;
+state.selectedReason = 'DF';
+addPoint(receiverTeam);
+}
+
+function addPoint(winnerTeam) {
+if (state.isMatchOver) return;
+saveSnapshot();
+var server = getCurrentServer();
+var finalFlag = isFinalGame();
+var currentGameObj = state.gamesHistory[state.gamesHistory.length - 1];
+
+if (winnerTeam === 'A') state.pointsA++; else state.pointsB++;
+
+currentGameObj.points.push({
+winner: winnerTeam,
+scoreA: state.pointsA, scoreB: state.pointsB,
+displayA: formatPointDisplay(state.pointsA, state.pointsB, finalFlag),
+displayB: formatPointDisplay(state.pointsB, state.pointsA, finalFlag),
+serveAttempt: state.serveAttempt,
+reason: state.selectedReason,
+serverTeam: server.team, serverName: server.name
+});
+
+state.serveAttempt = 1;
+state.selectedReason = '';
+state.alertMessage = null;
+
+var targetPts = finalFlag? 7: 4;
+var aWonGame = state.pointsA >= targetPts && (state.pointsA - state.pointsB) >= 2;
+var bWonGame = state.pointsB >= targetPts && (state.pointsB - state.pointsA) >= 2;
+
+if (aWonGame || bWonGame) {
+var gameWinner = aWonGame? 'A': 'B';
+currentGameObj.winner = gameWinner;
+if (gameWinner === 'A') state.gamesA++; else state.gamesB++;
+state.pointsA = 0; state.pointsB = 0;
+state.manualServerOverride = null;
+var gamesNeeded = getGamesToWin();
+if (state.gamesA >= gamesNeeded || state.gamesB >= gamesNeeded) {
+state.isMatchOver = true;
+state.winner = state.gamesA >= gamesNeeded? 'A': 'B';
+var winTeamLabel = state.winner === 'A'? state.config.teamA.join('・'): state.config.teamB.join('・');
+showAlert('🏆 試合終了！ ' + winTeamLabel + ' ペアの勝利 (' + state.gamesA + '-' + state.gamesB + ')', 'match-over');
+} else {
+var totalGamesPlayed = state.gamesA + state.gamesB;
+state.gamesHistory.push(createEmptyGame(totalGamesPlayed + 1));
+if (totalGamesPlayed % 2 === 1) {
+showAlert('🔄 チェンジサイズ！（第' + totalGamesPlayed + 'ゲーム終了）コートを交代してください', 'side-change');
+}
+}
+} else if (finalFlag) {
+var totalFinalPts = state.pointsA + state.pointsB;
+if (totalFinalPts % 2 === 1) {
+showAlert('🔄 ファイナル・チェンジサイズ！（' + totalFinalPts + 'ポイント目終了）コート交代', 'side-change');
+}
+}
+renderAll();
+}
+
+function undoLastPoint() {
+if (state.historyStack.length === 0) return;
+var prev = state.historyStack.pop();
+state.gamesA = prev.gamesA; state.gamesB = prev.gamesB;
+state.pointsA = prev.pointsA; state.pointsB = prev.pointsB;
+state.serveAttempt = prev.serveAttempt;
+state.manualServerOverride = prev.manualServerOverride;
+state.gamesHistory = prev.gamesHistory;
+state.isMatchOver = prev.isMatchOver;
+state.winner = prev.winner;
+state.alertMessage = null;
+renderAll();
+}
+
+function showAlert(msg, type) { state.alertMessage = msg; state.alertType = type;}
+function dismissAlert() { state.alertMessage = null; renderAlert();}
+
+function renderAll() {
+renderAlert(); renderScoreboard(); renderServeControls(); renderReasonGrid();
+renderActionButtons(); renderLogList(); renderJudgePaper(); renderStats();
+}
+
+function renderAlert() {
+var banner = document.getElementById('alertBanner');
+var text = document.getElementById('alertText');
+if (state.alertMessage) {
+banner.className = 'alert-banner show ' + state.alertType;
+text.textContent = state.alertMessage;
+} else {
+banner.className = 'alert-banner';
+text.textContent = '';
+}
+}
+
+function renderScoreboard() {
+var config = state.config;
+document.getElementById('matchTitleDisplay').textContent = config.title + ' / ' + config.maxGames + 'Gマッチ';
+var statusPill = document.getElementById('matchStatusPill');
+var situation = getPointSituation();
+statusPill.textContent = situation;
+statusPill.className = 'status-pill' + (isFinalGame() &&!state.isMatchOver? ' final': '') + (situation.indexOf('ポイント')!== -1? ' point-alert': '');
+document.getElementById('gamesADisplay').textContent = state.gamesA;
+document.getElementById('gamesBDisplay').textContent = state.gamesB;
+var finalFlag = isFinalGame();
+document.getElementById('pointsADisplay').textContent = state.isMatchOver? '-': formatPointDisplay(state.pointsA, state.pointsB, finalFlag);
+document.getElementById('pointsBDisplay').textContent = state.isMatchOver? '-': formatPointDisplay(state.pointsB, state.pointsA, finalFlag);
+
+var server = getCurrentServer();
+fillPlayers('teamAPlayersDisplay', 'A', server);
+fillPlayers('teamBPlayersDisplay', 'B', server);
+}
+
+function fillPlayers(containerId, team, server) {
+var config = state.config;
+var container = document.getElementById(containerId);
+container.innerHTML = '';
+var names = team === 'A'? config.teamA: config.teamB;
+var players = config.matchType === 'doubles'? names: [names[0]];
+players.forEach(function (name, idx) {
+var isServing =!state.isMatchOver && server.team === team && server.playerIdx === idx;
+var role = config.matchType === 'doubles'? (idx === 0? '後': '前'): 'S';
+var row = document.createElement('div');
+row.className = 'player-row';
+var ball = isServing? '<span class="serve-ball" title="サーバー">S</span>': '';
+var tag = '<span class="role-tag">' + role + '</span>';
+var label = '<span>' + escapeHtml(name) + '</span>';
+row.innerHTML = team === 'A'? (ball + tag + label): (label + tag + ball);
+container.appendChild(row);
+});
+}
+
+function renderServeControls() {
+document.getElementById('btnServe1st').className = 'serve-btn' + (state.serveAttempt === 1? ' active-1st': '');
+document.getElementById('btnServe2nd').className = 'serve-btn' + (state.serveAttempt === 2? ' active-2nd': '');
+var server = getCurrentServer();
+var teamTag = server.team === 'A'? '自チーム': '相手';
+var serverInfo = 'サーバー: ' + server.name + '（' + teamTag + '）';
+if (state.config.matchType === 'doubles' && !isFinalGame()) {
+var serveNumInTurn = (state.pointsA + state.pointsB) % 2 + 1;
+serverInfo += ' ・ ' + serveNumInTurn + '/2ポイント目（2ポイントで交代）';
+}
+document.getElementById('currentServerInfo').textContent =
+state.isMatchOver? '試合終了': serverInfo;
+}
+
+function renderReasonGrid() {
+var grid = document.getElementById('reasonGrid');
+grid.innerHTML = '';
+REASONS.forEach(function (item) {
+var btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'reason-btn' + (state.selectedReason === item.code? ' selected': '');
+btn.addEventListener('click', function () { selectReason(item.code);});
+var code = document.createElement('span');
+code.className = 'reason-code';
+code.textContent = item.code || '—';
+var label = document.createElement('span');
+label.className = 'reason-label';
+label.textContent = item.label;
+btn.appendChild(code); btn.appendChild(label);
+grid.appendChild(btn);
+});
+var found = null;
+REASONS.forEach(function (r) { if (r.code === state.selectedReason) found = r;});
+document.getElementById('selectedReasonText').textContent = found? found.label: '指定なし';
+}
+
+function renderActionButtons() {
+var aNames = state.config.matchType === 'doubles'? state.config.teamA.join('・'): state.config.teamA[0];
+var bNames = state.config.matchType === 'doubles'? state.config.teamB.join('・'): state.config.teamB[0];
+document.getElementById('btnPointALabel').textContent = aNames + ' +1';
+document.getElementById('btnPointBLabel').textContent = bNames + ' +1';
+document.getElementById('btnPointA').disabled = state.isMatchOver;
+document.getElementById('btnPointB').disabled = state.isMatchOver;
+document.getElementById('btnDoubleFault').disabled = state.isMatchOver;
+document.getElementById('btnSwitchServer').disabled = state.isMatchOver;
+document.getElementById('btnUndo').disabled = state.historyStack.length === 0;
+}
+
+function renderLogList() {
+var logList = document.getElementById('logList');
+var allPoints = [];
+state.gamesHistory.forEach(function (g) {
+g.points.forEach(function (pt, i) {
+allPoints.push({ gameNumber: g.gameNumber, winner: pt.winner, displayA: pt.displayA, displayB: pt.displayB, serveAttempt: pt.serveAttempt, reason: pt.reason, serverName: pt.serverName});
+});
+});
+document.getElementById('totalPointsCount').textContent = '計 ' + allPoints.length + ' pt';
+if (allPoints.length === 0) {
+logList.innerHTML = '<div class="log-empty">まだポイントが記録されていません</div>';
+return;
+}
+logList.innerHTML = '';
+allPoints.slice().reverse().forEach(function (item) {
+var winName = item.winner === 'A'? state.config.teamA[0] + '組': state.config.teamB[0] + '組';
+var reasonObj = null;
+REASONS.forEach(function (r) { if (r.code === item.reason) reasonObj = r;});
+var reasonStr = item.reason? '[' + item.reason + ': ' + (reasonObj? reasonObj.label: '') + ']': '';
+var serveStr = item.serveAttempt === 2? '2nd': '1st';
+var div = document.createElement('div');
+div.className = 'log-item ' + item.winner.toLowerCase();
+var left = document.createElement('div');
+left.innerHTML = '<span class="log-badge">G' + item.gameNumber + '</span><strong>' + escapeHtml(winName) + '</strong> ' +
+'<span style="color:var(--text-muted); font-size:0.75rem;">(' + serveStr + ' / Sv:' + escapeHtml(item.serverName) + ')</span> ' +
+'<span style="font-weight:700;">' + escapeHtml(reasonStr) + '</span>';
+var right = document.createElement('div');
+right.style.cssText = 'font-weight:900; font-size:0.9rem; white-space:nowrap;';
+right.textContent = item.displayA + ' - ' + item.displayB;
+div.appendChild(left); div.appendChild(right);
+logList.appendChild(div);
+});
+}
+
+function renderJudgePaper() {
+var table = document.getElementById('judgePaperTable');
+var maxG = state.config.maxGames;
+var aNames = state.config.matchType === 'doubles'
+? escapeHtml(state.config.teamA[0]) + '<br>' + escapeHtml(state.config.teamA[1])
+: escapeHtml(state.config.teamA[0]);
+var bNames = state.config.matchType === 'doubles'
+? escapeHtml(state.config.teamB[0]) + '<br>' + escapeHtml(state.config.teamB[1])
+: escapeHtml(state.config.teamB[0]);
+
+var headerCells = '<th class="jp-team-cell">ペア / ゲーム</th>';
+for (var g = 1; g <= maxG; g++) {
+var isCur =!state.isMatchOver && (state.gamesA + state.gamesB + 1) === g;
+headerCells += '<th class="jp-game-header' + (isCur? ' current': '') + '">第' + g + 'G' + (g === maxG? '(F)': '') + '</th>';
+}
+headerCells += '<th>計</th>';
+
+var bodyCols = '';
+for (var gc = 1; gc <= maxG; gc++) {
+var gData = state.gamesHistory[gc - 1];
+var srA = '', srB = '';
+if (gData && gData.points.length > 0) {
+srA = gData.points[0].serverTeam === 'A'? 'S': 'R';
+srB = gData.points[0].serverTeam === 'B'? 'S': 'R';
+} else if (!state.isMatchOver && (state.gamesA + state.gamesB + 1) === gc) {
+var curSv = getCurrentServer();
+srA = curSv.team === 'A'? 'S': 'R';
+srB = curSv.team === 'B'? 'S': 'R';
+}
+var pts = gData? gData.points: [];
+var rowCount = Math.max(6, pts.length);
+var ptRowsHtml = '';
+for (var r = 0; r < rowCount; r++) {
+var pt = pts[r];
+if (!pt) {
+ptRowsHtml += '<div class="jp-pt-row"><div class="jp-pt-cell"></div><div class="jp-pt-cell"></div></div>';
+} else {
+var secondBadge = pt.serveAttempt === 2? '<span class="jp-second-mark">②</span>': '';
+var reasonBadge = pt.reason? '<span>' + escapeHtml(pt.reason) + '</span>': '';
+if (pt.winner === 'A') {
+ptRowsHtml += '<div class="jp-pt-row"><div class="jp-pt-cell win-a">' + escapeHtml(pt.displayA) + secondBadge + reasonBadge + '</div><div class="jp-pt-cell"></div></div>';
+} else {
+ptRowsHtml += '<div class="jp-pt-row"><div class="jp-pt-cell"></div><div class="jp-pt-cell win-b">' + escapeHtml(pt.displayB) + secondBadge + reasonBadge + '</div></div>';
+}
+}
+}
+var gFooter = gData && gData.winner? (gData.winner === 'A'? '○ - ×': '× - ○'): '-';
+bodyCols += '<td class="jp-game-col">' +
+'<div class="jp-sr-row"><span>' + (srA || '&nbsp;') + '</span><span>' + (srB || '&nbsp;') + '</span></div>' +
+'<div class="jp-points-box">' + ptRowsHtml + '</div>' +
+'<div class="jp-game-footer">' + gFooter + '</div></td>';
+}
+
+table.innerHTML = '<thead><tr>' + headerCells + '</tr></thead>' +
+'<tbody><tr>' +
+'<td class="jp-team-cell a"><div style="font-size:0.68rem; opacity:0.85;">自チーム（左列）</div><div>' + aNames + '</div>' +
+'<hr style="border:none; border-top:1px solid var(--paper-line-soft); margin:6px 0;">' +
+'<div style="font-size:0.68rem; opacity:0.85; color:var(--team-b-dark);">相手チーム（右列）</div><div style="color:var(--team-b-dark);">' + bNames + '</div></td>' +
+bodyCols +
+'<td style="font-weight:900; font-size:1.05rem;"><div style="color:var(--team-a-dark);">' + state.gamesA + '</div>' +
+'<div style="font-size:0.75rem; color:var(--text-muted);">vs</div>' +
+'<div style="color:var(--team-b-dark);">' + state.gamesB + '</div></td>' +
+'</tr></tbody>';
+}
+
+function renderStats() {
+var container = document.getElementById('statsContainer');
+document.getElementById('statsGameScore').textContent = 'ゲームカウント ' + state.gamesA + ' - ' + state.gamesB;
+var ptsA = 0, ptsB = 0;
+var svTotalA = 0, sv1stInA = 0, svWonA = 0;
+var svTotalB = 0, sv1stInB = 0, svWonB = 0;
+var winnersA = 0, winnersB = 0, dfA = 0, dfB = 0, ueA = 0, ueB = 0;
+var winnerCodes = ['A', 'S', 'V', 'Sm', 'P', 'L'];
+var errorCodes = ['N', 'O'];
+
+state.gamesHistory.forEach(function (g) {
+g.points.forEach(function (pt) {
+if (pt.winner === 'A') ptsA++; else ptsB++;
+if (pt.serverTeam === 'A') {
+svTotalA++;
+if (pt.serveAttempt === 1) sv1stInA++;
+if (pt.winner === 'A') svWonA++;
+if (pt.reason === 'DF') dfA++;
+} else {
+svTotalB++;
+if (pt.serveAttempt === 1) sv1stInB++;
+if (pt.winner === 'B') svWonB++;
+if (pt.reason === 'DF') dfB++;
+}
+if (winnerCodes.indexOf(pt.reason)!== -1) {
+if (pt.winner === 'A') winnersA++; else winnersB++;
+}
+if (errorCodes.indexOf(pt.reason)!== -1) {
+if (pt.winner === 'A') ueB++; else ueA++;
+}
+});
+});
+
+function pct(num, den) { return den === 0? '0%': Math.round((num / den) * 100) + '%';}
+
+var metrics = [
+{ label: '総獲得ポイント', valA: ptsA + ' pt', valB: ptsB + ' pt', numA: ptsA, numB: ptsB},
+{ label: '1stサーブ成功率', valA: pct(sv1stInA, svTotalA) + ' (' + sv1stInA + '/' + svTotalA + ')', valB: pct(sv1stInB, svTotalB) + ' (' + sv1stInB + '/' + svTotalB + ')', numA: svTotalA? (sv1stInA / svTotalA) * 100: 50, numB: svTotalB? (sv1stInB / svTotalB) * 100: 50},
+{ label: 'サービス時ポイント取得率', valA: pct(svWonA, svTotalA) + ' (' + svWonA + '/' + svTotalA + ')', valB: pct(svWonB, svTotalB) + ' (' + svWonB + '/' + svTotalB + ')', numA: svTotalA? (svWonA / svTotalA) * 100: 50, numB: svTotalB? (svWonB / svTotalB) * 100: 50},
+{ label: 'ウィナー数 (A/S/V/Sm/P/L)', valA: winnersA + ' 本', valB: winnersB + ' 本', numA: winnersA, numB: winnersB},
+{ label: 'ダブルフォルト数 (DF)', valA: dfA + ' 回', valB: dfB + ' 回', numA: dfA, numB: dfB},
+{ label: 'ネット・アウトミス (N/O)', valA: ueA + ' 回', valB: ueB + ' 回', numA: ueA, numB: ueB}
+];
+
+container.innerHTML = metrics.map(function (m) {
+var sum = m.numA + m.numB;
+var widthA = sum === 0? 50: Math.round((m.numA / sum) * 100);
+return '<div class="stat-row"><div class="stat-header">' +
+'<span style="color:var(--team-a-dark);">' + escapeHtml(m.valA) + '</span>' +
+'<span style="color:var(--text-muted);">' + escapeHtml(m.label) + '</span>' +
+'<span style="color:var(--team-b-dark);">' + escapeHtml(m.valB) + '</span></div>' +
+'<div class="stat-bar-wrap"><div class="stat-bar-a" style="width:' + widthA + '%"></div>' +
+'<div class="stat-bar-b" style="width:' + (100 - widthA) + '%"></div></div></div>';
+}).join('');
+}
+
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, '&amp;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;')
+.replace(/'/g, '&#39;');
+}
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+btn.addEventListener('click', function () {
+document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active');});
+document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active');});
+btn.classList.add('active');
+document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+});
+});
+
+// Input controls
+document.getElementById('btnServe1st').addEventListener('click', function () { setServeAttempt(1);});
+document.getElementById('btnServe2nd').addEventListener('click', function () { setServeAttempt(2);});
+document.getElementById('btnPointA').addEventListener('click', function () { addPoint('A');});
+document.getElementById('btnPointB').addEventListener('click', function () { addPoint('B');});
+document.getElementById('btnDoubleFault').addEventListener('click', recordDoubleFault);
+document.getElementById('btnSwitchServer').addEventListener('click', toggleManualServer);
+document.getElementById('btnUndo').addEventListener('click', undoLastPoint);
+document.getElementById('btnDismissAlert').addEventListener('click', dismissAlert);
+
+// Setup modal
+var setupModal = document.getElementById('setupModal');
+function toggleDoublesInputs() {
+var isSingles = document.getElementById('inputMatchType').value === 'singles';
+document.getElementById('inputA2').style.display = isSingles? 'none': 'block';
+document.getElementById('inputB2').style.display = isSingles? 'none': 'block';
+document.getElementById('inputFirstServerPlayer').disabled = isSingles;
+}
+document.getElementById('inputMatchType').addEventListener('change', toggleDoublesInputs);
+
+document.getElementById('btnOpenSetup').addEventListener('click', function () {
+document.getElementById('inputMatchTitle').value = state.config.title;
+document.getElementById('inputMaxGames').value = String(state.config.maxGames);
+document.getElementById('inputMatchType').value = state.config.matchType;
+document.getElementById('inputA1').value = state.config.teamA[0];
+document.getElementById('inputA2').value = state.config.teamA[1] || '';
+document.getElementById('inputB1').value = state.config.teamB[0];
+document.getElementById('inputB2').value = state.config.teamB[1] || '';
+document.getElementById('inputFirstServerTeam').value = state.config.firstServerTeam;
+document.getElementById('inputFirstServerPlayer').value = String(state.config.firstServerPlayerIdx);
+toggleDoublesInputs();
+setupModal.classList.add('open');
+});
+document.getElementById('btnCloseSetup').addEventListener('click', function () { setupModal.classList.remove('open');});
+document.getElementById('btnApplySetup').addEventListener('click', function () {
+var matchType = document.getElementById('inputMatchType').value;
+state.config = {
+title: document.getElementById('inputMatchTitle').value.trim() || '練習試合',
+maxGames: parseInt(document.getElementById('inputMaxGames').value, 10),
+matchType: matchType,
+teamA: [
+document.getElementById('inputA1').value.trim() || '選手A1',
+document.getElementById('inputA2').value.trim() || '選手A2'
+],
+teamB: [
+document.getElementById('inputB1').value.trim() || '選手B1',
+document.getElementById('inputB2').value.trim() || '選手B2'
+],
+firstServerTeam: document.getElementById('inputFirstServerTeam').value,
+firstServerPlayerIdx: matchType === 'singles'? 0: parseInt(document.getElementById('inputFirstServerPlayer').value, 10)
+};
+setupModal.classList.remove('open');
+initMatch();
+});
+
+// Export
+var exportModal = document.getElementById('exportModal');
+function buildResultText() {
+var config = state.config;
+var aStr = config.matchType === 'doubles'? config.teamA.join('・'): config.teamA[0];
+var bStr = config.matchType === 'doubles'? config.teamB.join('・'): config.teamB[0];
+var gameScores = state.gamesHistory
+.filter(function (g) { return g.points.length > 0;})
+.map(function (g) {
+var last = g.points[g.points.length - 1];
+// デュースが長引くと勝者のポイントは4（ファイナルは7）を超えるため、実際の数字を使う
+return 'G' + g.gameNumber + '(' + last.scoreA + '-' + last.scoreB + ')';
+})
+.join(' / ');
+return [
+'' + config.title,
+aStr + ' ' + state.gamesA + ' - ' + state.gamesB + ' ' + bStr,
+'経過: ' + (gameScores || '記録なし')
+].join('\n');
+}
+document.getElementById('btnExportText').addEventListener('click', function () {
+document.getElementById('exportTextArea').value = buildResultText();
+document.getElementById('copyNote').textContent = '';
+exportModal.classList.add('open');
+});
+document.getElementById('btnCloseExport').addEventListener('click', function () { exportModal.classList.remove('open');});
+document.getElementById('btnCopyExport').addEventListener('click', function () {
+var area = document.getElementById('exportTextArea');
+var note = document.getElementById('copyNote');
+function done(ok) {
+note.textContent = ok? 'コピーしました。LINEなどに貼り付けて共有できます。': 'コピーできませんでした。テキストを長押し／選択してコピーしてください。';
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(area.value).then(function () { done(true);}, function () {
+area.focus(); area.select();
+try { done(document.execCommand('copy'));} catch (e) { done(false);}
+});
+} else {
+area.focus(); area.select();
+try { done(document.execCommand('copy'));} catch (e) { done(false);}
+}
+});
+
+// Googleフォームへの結果送信（事前入力URLを開く）
+var FORM_BASE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdbVUsTSknDbnNZZT5AX_YtCHf_O9IyVV8Lbfy7Ci2WnveEWw/viewform?usp=pp_url';
+
+function pad2(n) { return (n < 10? '0': '') + n;}
+
+function formatDateTime(d) {
+return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function teamNamesStr(team) {
+return state.config.matchType === 'doubles'
+? state.config[team].join('・')
+: state.config[team][0];
+}
+
+function buildGameScoresText() {
+var lines = [];
+state.gamesHistory.forEach(function (g) {
+if (g.points.length === 0) return;
+var last = g.points[g.points.length - 1];
+lines.push('第' + g.gameNumber + 'ゲーム ' + last.scoreA + '-' + last.scoreB);
+});
+return lines.join('\n');
+}
+
+function buildStatsSummaryText() {
+var ptsA = 0, ptsB = 0;
+var svTotalA = 0, sv1stInA = 0, svWonA = 0;
+var svTotalB = 0, sv1stInB = 0, svWonB = 0;
+var winnersA = 0, winnersB = 0, dfA = 0, dfB = 0, ueA = 0, ueB = 0;
+var winnerCodes = ['A', 'S', 'V', 'Sm', 'P', 'L'];
+var errorCodes = ['N', 'O'];
+state.gamesHistory.forEach(function (g) {
+g.points.forEach(function (pt) {
+if (pt.winner === 'A') ptsA++; else ptsB++;
+if (pt.serverTeam === 'A') {
+svTotalA++;
+if (pt.serveAttempt === 1) sv1stInA++;
+if (pt.winner === 'A') svWonA++;
+if (pt.reason === 'DF') dfA++;
+} else {
+svTotalB++;
+if (pt.serveAttempt === 1) sv1stInB++;
+if (pt.winner === 'B') svWonB++;
+if (pt.reason === 'DF') dfB++;
+}
+if (winnerCodes.indexOf(pt.reason)!== -1) {
+if (pt.winner === 'A') winnersA++; else winnersB++;
+}
+if (errorCodes.indexOf(pt.reason)!== -1) {
+if (pt.winner === 'A') ueB++; else ueA++;
+}
+});
+});
+function pct(num, den) { return den === 0? '0%': Math.round((num / den) * 100) + '%';}
+var aStr = teamNamesStr('teamA');
+var bStr = teamNamesStr('teamB');
+return [
+'ゲームカウント: ' + state.gamesA + ' - ' + state.gamesB,
+'総獲得ポイント: ' + aStr + ' ' + ptsA + 'pt / ' + bStr + ' ' + ptsB + 'pt',
+'1stサーブ成功率: ' + aStr + ' ' + pct(sv1stInA, svTotalA) + ' (' + sv1stInA + '/' + svTotalA + ') / ' + bStr + ' ' + pct(sv1stInB, svTotalB) + ' (' + sv1stInB + '/' + svTotalB + ')',
+'サービス時ポイント取得率: ' + aStr + ' ' + pct(svWonA, svTotalA) + ' (' + svWonA + '/' + svTotalA + ') / ' + bStr + ' ' + pct(svWonB, svTotalB) + ' (' + svWonB + '/' + svTotalB + ')',
+'ウィナー数: ' + aStr + ' ' + winnersA + '本 / ' + bStr + ' ' + winnersB + '本',
+'ダブルフォルト数: ' + aStr + ' ' + dfA + '回 / ' + bStr + ' ' + dfB + '回',
+'ネット・アウトミス: ' + aStr + ' ' + ueA + '回 / ' + bStr + ' ' + ueB + '回'
+].join('\n');
+}
+
+function buildPointLogText() {
+var lines = [];
+state.gamesHistory.forEach(function (g) {
+g.points.forEach(function (pt) {
+var winName = pt.winner === 'A'? state.config.teamA[0] + '組': state.config.teamB[0] + '組';
+var reasonObj = null;
+REASONS.forEach(function (r) { if (r.code === pt.reason) reasonObj = r;});
+var reasonStr = pt.reason? ' [' + pt.reason + ': ' + (reasonObj? reasonObj.label: '') + ']': '';
+var serveStr = pt.serveAttempt === 2? '2nd': '1st';
+lines.push('G' + g.gameNumber + ' ' + winName + ' ' + pt.displayA + '-' + pt.displayB +
+' (' + serveStr + ' / Sv:' + pt.serverName + ')' + reasonStr);
+});
+});
+return lines.join('\n');
+}
+
+function submitResultToForm() {
+var config = state.config;
+var startTime = state.matchStartTime || new Date();
+var winnerStr = state.winner? teamNamesStr(state.winner === 'A'? 'teamA': 'teamB'): '';
+var fields = {
+'entry.295487802': formatDateTime(startTime),
+'entry.370878710': config.title,
+'entry.1034112230': config.maxGames + 'ゲーム・' + (config.matchType === 'doubles'? 'ダブルス': 'シングルス'),
+'entry.1825575443': teamNamesStr('teamA'),
+'entry.610056158': teamNamesStr('teamB'),
+'entry.948632748': winnerStr,
+'entry.610379293': state.gamesA + '-' + state.gamesB,
+'entry.168982847': buildGameScoresText(),
+'entry.1268579916': buildStatsSummaryText(),
+'entry.1686398904': buildPointLogText()
+};
+var params = [];
+Object.keys(fields).forEach(function (key) {
+params.push(key + '=' + encodeURIComponent(fields[key]));
+});
+window.open(FORM_BASE_URL + '&' + params.join('&'), '_blank');
+}
+document.getElementById('btnSubmitResult').addEventListener('click', submitResultToForm);
+
+[setupModal, exportModal].forEach(function (modal) {
+modal.addEventListener('click', function (e) {
+if (e.target === modal) modal.classList.remove('open');
+});
+});
+
+initMatch();
+</script>
+</body>
+</html>
